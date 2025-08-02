@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id           Int      @id @default(autoincrement())
+  empId        String   @unique
+  email        String   @unique
+  password     String
+  designation  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  managerId    String?
+  manager      Employee?  @relation("EmployeeToManager", fields: [managerId], references: [empId], onDelete: SetNull, onUpdate: Cascade)
+  subordinates Employee[] @relation("EmployeeToManager")
+
+  mood         Mood?
+}
+
+model Mood {
+  id         Int      @id @default(autoincrement())
+  mood       String
+  moodScore  Int      @default(10)
+  updatedAt  DateTime @updatedAt
+  employeeId String   @unique
+  employee   Employee @relation(fields: [employeeId], references: [empId], onDelete: Cascade)
+}
